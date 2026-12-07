@@ -72,22 +72,32 @@ On B, save `node.json` next to its own `node.key`, replacing `A_PUBLIC_KEY`:
 On both machines:
 
 ```sh
-sudo ./kiwimesh up node.json
-sudo ./kiwimesh status km-mesh
+./kiwimesh up node.json
+./kiwimesh status km-mesh
 ```
 
 From A, run `ping 10.77.0.2`. A successful `up` means the local interface is
 configured; ping and the latest handshake in `status` verify peer connectivity.
-Stop with `sudo ./kiwimesh down km-mesh`. To change peers, stop the interface, edit
-the configuration, and bring it up again. Setup requires root or `CAP_NET_ADMIN`;
-interfaces persist until stopped or the machine reboots.
+Stop with `./kiwimesh down km-mesh`. To change peers, stop the interface, edit
+the configuration, and bring it up again. KiwiMesh uses `sudo` to authorize tunnel
+setup, teardown, and WireGuard status when running as a normal user. Interfaces
+persist until stopped or the machine reboots.
 
 ## Terminal interface
 
-Run `sudo ./kiwimesh` to open `node.json` in the current directory, or
-`sudo ./kiwimesh tui /path/to/node.json` to choose a profile. A missing profile
+Run `./kiwimesh` to open `node.json` in the current directory, or
+`./kiwimesh tui /path/to/node.json` to choose a profile. A missing profile
 starts a new setup; malformed profiles are reported without overwriting them.
 Use a terminal at least 80 columns wide and 24 rows high.
+
+Setup, profile saves, and key generation run as your normal user. Connect,
+Disconnect, and Refresh status temporarily restore the terminal for `sudo`
+authorization, then resume the UI. Only the required `ip` and `wg` commands run
+with administrator privileges. Your account needs permission to run these tools
+through sudo; no sudoers changes or file capabilities are installed by KiwiMesh.
+Authentication can wait up to two minutes; cancelling or failing it does not
+start network changes. Profiles and keys created by a previous root launch may
+need their ownership corrected by an administrator before normal-user access.
 
 | Key | Action |
 | --- | --- |
@@ -119,7 +129,7 @@ profile remains available for correction and retry. Quitting leaves tunnels up.
 
 Long operations run one at a time; input waits until they complete or fail, so a
 second action cannot interrupt configuration halfway through. Most command steps
-have a ten-second timeout. This UI invokes local tools only: `ip`, `wg`, and
+have a ten-second timeout. This UI invokes local tools only: `sudo`, `ip`, `wg`, and
 `ping` for connection checks. A firewall blocking ICMP can prevent a ping response
 even when the peer has completed an authenticated handshake.
 

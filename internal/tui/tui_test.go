@@ -77,6 +77,12 @@ func TestSetupAndSave(t *testing.T) {
 	if err != nil || len(loaded.Peers) != 1 || loaded.Peers[0].PublicKey != key {
 		t.Fatalf("TUI did not save peer setup: %#v, %v", loaded, err)
 	}
+	u.app.QueueUpdate(func() {
+		u.networkWork("Authorization", func() (string, error) { return "Terminal restored", nil }, false)
+	})
+	wait("resume after authorization", func() bool {
+		return !u.busy && strings.Contains(u.details.GetText(false), "Terminal restored")
+	})
 	// Exercise the worker error path without changing the host network.
 	u.app.QueueUpdate(func() { u.cfg.Interface = "eth0"; u.dirty = true })
 	event(tcell.KeyRune, 's')

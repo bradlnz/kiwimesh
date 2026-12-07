@@ -39,6 +39,15 @@ func (u *ui) work(label string, task func() (string, error), saved bool) {
 	}()
 }
 
+func (u *ui) networkWork(label string, task func() (string, error), saved bool) {
+	u.work(label, func() (message string, err error) {
+		if !u.app.Suspend(func() { message, err = task() }) {
+			return "", errors.New("could not restore the terminal for administrator authorization")
+		}
+		return message, err
+	}, saved)
+}
+
 func (u *ui) publicKey() {
 	path := u.cfg.PrivateKeyFile
 	u.work("Read public key", func() (string, error) {
@@ -61,12 +70,12 @@ func (u *ui) save() {
 
 func (u *ui) connect() {
 	cfg := u.cfg
-	u.work("Connect", func() (string, error) {
+	u.networkWork("Connect", func() (string, error) {
 		if err := mesh.SaveConfig(u.profile, cfg); err != nil {
 			return "", err
 		}
 		if err := mesh.Up(cfg); err != nil {
-			return "", fmt.Errorf("profile saved, but tunnel setup failed: %w\n\nGenerate your key first. If the tunnel is already running, disconnect before reconnecting. Tunnel controls need root or CAP_NET_ADMIN", err)
+			return "", fmt.Errorf("profile saved, but tunnel setup failed: %w\n\nGenerate your key first. If the tunnel is already running, disconnect before reconnecting", err)
 		}
 		return "Tunnel configured. Choose Test connection to check a peer, or Refresh status to inspect handshakes.\n\nQuitting KiwiMesh leaves the tunnel running.", nil
 	}, true)
@@ -74,12 +83,12 @@ func (u *ui) connect() {
 
 func (u *ui) status() {
 	name := u.cfg.Interface
-	u.work("Read status", func() (string, error) { return mesh.Status(name) }, false)
+	u.networkWork("Read status", func() (string, error) { return mesh.Status(name) }, false)
 }
 
 func (u *ui) disconnect() {
 	name := u.cfg.Interface
-	u.work("Disconnect", func() (string, error) {
+	u.networkWork("Disconnect", func() (string, error) {
 		return "Tunnel disconnected. Your saved profile and keys are kept.", mesh.Down(name)
 	}, false)
 }

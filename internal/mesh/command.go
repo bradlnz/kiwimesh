@@ -10,6 +10,30 @@ import (
 	"time"
 )
 
+// Authentication uses the terminal; callers must suspend any full-screen UI.
+func authorize() error {
+	if os.Geteuid() == 0 {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "sudo", "-v")
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("administrator authorization failed (sudo is required for tunnel controls): %w", err)
+	}
+	return nil
+}
+
+func privilegedCommand(input, name string, args ...string) (string, error) {
+	if os.Geteuid() != 0 {
+		// Never prompt midway through setup or rollback; authorize before starting.
+		args = append([]string{"-n", "--", name}, args...)
+		name = "sudo"
+	}
+	return command(input, name, args...)
+}
+
 // Commands only configure the tunnel; packet processing stays in the kernel.
 func command(input, name string, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

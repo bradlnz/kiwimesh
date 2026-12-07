@@ -111,6 +111,6 @@ func newUI(path string) (*ui, error) {
 		}
 		return event
 	})
-	u.summary("Set up this device, generate its public key, then add a peer.\n\nExchange public keys through a trusted channel. Use different tunnel IPs on each device.\n\nConnect saves the profile and starts the tunnel. Tunnel controls require root or CAP_NET_ADMIN (sudo ./kiwimesh).")
+	u.summary("Set up this device, generate its public key, then add a peer.\n\nExchange public keys through a trusted channel. Use different tunnel IPs on each device.\n\nConnect saves the profile and starts the tunnel. Tunnel controls request administrator authorization when needed; setup and keys stay owned by your user.")
 	return u, nil
 }

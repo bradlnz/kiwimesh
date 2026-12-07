@@ -22,13 +22,13 @@
 ## Quick start
 
 Build: Go 1.26 or newer. Run: Linux with WireGuard support, `ip` (iproute2),
-`wg` (wireguard-tools), and `ping` for connection checks.
+`wg` (wireguard-tools), `sudo` for tunnel controls, and `ping` for connection checks.
 
 ```sh
 git clone https://github.com/bradlnz/kiwimesh.git
 cd kiwimesh
 go build -o kiwimesh .
-sudo ./kiwimesh
+./kiwimesh
 ```
 
 The TUI guides setup without editing JSON:
@@ -41,9 +41,14 @@ The TUI guides setup without editing JSON:
    address, such as `192.168.1.11:51820`.
 4. **Connect** on both machines, then **Test connection** or **Refresh status**.
 
+Launch normally: setup, profile saving, and key generation need no administrator
+access. Connect, Disconnect, and Refresh status use `sudo` and may ask for your
+password; the terminal UI resumes afterward. Your account must be allowed to use
+`sudo` for `ip` and `wg`.
+
 Use arrow keys and Enter, or the menu shortcuts. Tab moves between fields;
 Escape goes back. Setup is saved to `node.json`. For an existing profile, run
-`sudo ./kiwimesh tui /path/to/node.json`.
+`./kiwimesh tui /path/to/node.json`.
 
 Peers need a reachable UDP path and firewall rules allowing the configured port
 (default `51820`). Use tunnel addresses that do not overlap existing networks.

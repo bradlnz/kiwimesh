@@ -49,31 +49,34 @@ func Up(cfg Config) (err error) {
 			return errors.New("peer public key matches the local key")
 		}
 	}
-	if _, err = command("", "ip", "link", "add", "dev", cfg.Interface, "type", "wireguard"); err != nil {
+	if err = authorize(); err != nil {
+		return err
+	}
+	if _, err = privilegedCommand("", "ip", "link", "add", "dev", cfg.Interface, "type", "wireguard"); err != nil {
 		return err
 	}
 	defer func() {
 		if err != nil {
-			_, cleanupErr := command("", "ip", "link", "delete", "dev", cfg.Interface)
+			_, cleanupErr := privilegedCommand("", "ip", "link", "delete", "dev", cfg.Interface)
 			if cleanupErr != nil {
 				err = errors.Join(err, fmt.Errorf("rollback %s: %w", cfg.Interface, cleanupErr))
 			}
 		}
 	}()
-	if _, err = command("", "ip", "link", "set", "dev", cfg.Interface, "alias", owner); err != nil {
+	if _, err = privilegedCommand("", "ip", "link", "set", "dev", cfg.Interface, "alias", owner); err != nil {
 		return err
 	}
-	if _, err = command(cfg.wireguardConfig(private), "wg", "setconf", cfg.Interface, "/dev/stdin"); err != nil {
+	if _, err = privilegedCommand(cfg.wireguardConfig(private), "wg", "setconf", cfg.Interface, "/dev/stdin"); err != nil {
 		return err
 	}
-	if _, err = command("", "ip", "address", "add", hostPrefix(cfg.Address), "dev", cfg.Interface); err != nil {
+	if _, err = privilegedCommand("", "ip", "address", "add", hostPrefix(cfg.Address), "dev", cfg.Interface); err != nil {
 		return err
 	}
-	if _, err = command("", "ip", "link", "set", "dev", cfg.Interface, "mtu", strconv.Itoa(cfg.MTU), "up"); err != nil {
+	if _, err = privilegedCommand("", "ip", "link", "set", "dev", cfg.Interface, "mtu", strconv.Itoa(cfg.MTU), "up"); err != nil {
 		return err
 	}
 	for _, p := range cfg.Peers {
-		if _, err = command("", "ip", "route", "add", hostPrefix(p.Address), "dev", cfg.Interface); err != nil {
+		if _, err = privilegedCommand("", "ip", "route", "add", hostPrefix(p.Address), "dev", cfg.Interface); err != nil {
 			return err
 		}
 	}
@@ -108,7 +111,10 @@ func Down(name string) error {
 	if err := ownedInterface(name); err != nil {
 		return err
 	}
-	_, err := command("", "ip", "link", "delete", "dev", name)
+	if err := authorize(); err != nil {
+		return err
+	}
+	_, err := privilegedCommand("", "ip", "link", "delete", "dev", name)
 	return err
 }
 
@@ -117,7 +123,10 @@ func Status(name string) (string, error) {
 	if err := ownedInterface(name); err != nil {
 		return "", err
 	}
-	return command("", "wg", "show", name)
+	if err := authorize(); err != nil {
+		return "", err
+	}
+	return privilegedCommand("", "wg", "show", name)
 }
 
 // TestPeer sends a bounded ICMP check through the selected KiwiMesh interface.
