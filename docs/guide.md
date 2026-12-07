@@ -186,7 +186,7 @@ discovery, enrollment, NAT traversal, relays, access policies beyond peer addres
 binding, subnet routes, DNS, service installation, and a web UI are not implemented.
 An authenticated peer can reach services exposed on your tunnel address, subject
 to your host firewall. This is an initial implementation, not a security-audited
-replacement for a deployed mesh platform. The project license remains to be selected.
+replacement for a deployed mesh platform. KiwiMesh is licensed under the [Apache License 2.0](../LICENSE).
 
 ## Source layout
 

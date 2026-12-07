@@ -8,6 +8,12 @@
 <p align="center">A Go terminal app for connecting Linux machines securely with WireGuard.</p>
 
 <p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-a3e635?style=flat-square" alt="License: Apache-2.0"></a>
+  <a href="go.mod"><img src="https://img.shields.io/badge/Go-1.26%2B-22d3ee?style=flat-square&amp;logo=go&amp;logoColor=white" alt="Go 1.26 or newer"></a>
+  <img src="https://img.shields.io/badge/platform-Linux-a78bfa?style=flat-square" alt="Platform: Linux">
+</p>
+
+<p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/guide.md">Guide</a> ·
   <a href="docs/guide.md#source-layout">Source layout</a>
@@ -19,6 +25,8 @@ Build: Go 1.26 or newer. Run: Linux with WireGuard support, `ip` (iproute2),
 `wg` (wireguard-tools), and `ping` for connection checks.
 
 ```sh
+git clone https://github.com/bradlnz/kiwimesh.git
+cd kiwimesh
 go build -o kiwimesh .
 sudo ./kiwimesh
 ```
@@ -41,7 +49,7 @@ Peers need a reachable UDP path and firewall rules allowing the configured port
 (default `51820`). Use tunnel addresses that do not overlap existing networks.
 [Configuration, CLI commands, and troubleshooting →](docs/guide.md)
 
-## What works
+## What you can do
 
 - Guided device setup, key generation, peer editing, and saved profiles.
 - Direct encrypted IPv4 or IPv6 connections using Linux WireGuard.
@@ -62,6 +70,15 @@ go test -race ./...
 [Network integration checks](docs/guide.md#checks-and-performance) ·
 [Code organization](docs/guide.md#source-layout) · [Development guidelines](AGENTS.md)
 
+## Project status
+
 This is an early implementation. Peer key exchange is manual; automatic discovery,
-NAT traversal, relays, and centralized policy are not implemented. The project
-license remains to be selected before an open source release.
+NAT traversal, relays, and centralized policy are not implemented.
+
+## Contributing and license
+
+[Issues](https://github.com/bradlnz/kiwimesh/issues) and focused pull requests are welcome.
+Read the [development guidelines](AGENTS.md) and run the checks above.
+
+KiwiMesh is licensed under the [Apache License 2.0](LICENSE).
+Third-party dependencies retain their own licenses.
